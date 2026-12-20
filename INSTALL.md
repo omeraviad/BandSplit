@@ -1,0 +1,90 @@
+# Installing BandSplit
+
+BandSplit plays your Mac's sound on several speakers at once (Bluetooth, built-in, monitor,
+USB), in sync, with 8D, immersive surround, EQ and an on-device auto mode.
+
+**Requirements:** macOS 14.2 (Sonoma) or later · Apple-silicon or Intel Mac.
+
+---
+
+## Option A — Install the ready-made app (recommended)
+
+1. Open this repository's **Releases** page and download the latest `BandSplit-<version>.dmg`.
+2. Double-click the DMG. In the window that opens, **drag BandSplit onto the Applications folder**.
+3. Eject the DMG (the ⏏ next to "BandSplit" in Finder's sidebar).
+
+### First launch (once)
+
+BandSplit is not yet signed with an Apple Developer ID, so macOS asks you to confirm it once:
+
+1. Open **Applications** and double-click **BandSplit**.
+2. macOS says it *can't verify* BandSplit → click **Done** (not *Move to Trash*).
+3. Open **System Settings › Privacy & Security**, scroll down to
+   *"BandSplit was blocked to protect your Mac"* and click **Open Anyway**.
+4. Confirm with your password or Touch ID. BandSplit opens; from now on it opens normally.
+
+### Permissions (first time you press *Calibrate & Play*)
+
+| macOS asks for | Why |
+|---|---|
+| **Microphone** | Only during calibration, to time and level each speaker. |
+| **System Audio Recording** | To play your Mac's sound through all your speakers. |
+
+If music stays silent: **System Settings › Privacy & Security › Screen & System Audio
+Recording**, make sure BandSplit is on (under *System Audio Recording Only*), then press
+Stop and Play in BandSplit.
+
+### Updating
+
+Quit BandSplit from its menu-bar icon, then install the new DMG the same way and choose
+**Replace**. macOS may ask for the permissions again.
+
+### Uninstalling
+
+Quit BandSplit, drag it from Applications to the Trash. Optional clean-up:
+`~/Library/Preferences/local.bandsplit.BandSplit.plist` and `~/Library/Logs/BandSplit.log`.
+
+---
+
+## Option B — Build from source
+
+Needs Apple's Command Line Tools (`xcode-select --install`) or Xcode. No other dependencies.
+
+```bash
+git clone https://github.com/omeraviad/BandSplit.git
+cd BandSplit
+./build.sh            # builds BandSplit.app in this folder
+open BandSplit.app
+```
+
+Run the offline test suite (crossover, delays, 8D, immersive, calibration, auto mode):
+
+```bash
+swift run -c release DSPCheck
+```
+
+Make a distributable installer (universal app + drag-to-install DMG in `dist/`):
+
+```bash
+./release.sh
+```
+
+With an Apple Developer ID, the same script signs and notarizes so users skip "Open Anyway":
+
+```bash
+xcrun notarytool store-credentials bandsplit     # once
+DEVELOPER_ID="Developer ID Application: Your Name (TEAMID)" NOTARY_PROFILE=bandsplit ./release.sh
+```
+
+---
+
+## Getting started
+
+1. Switch on the speakers you want in **Speakers** and give each a role (Full / Bass / Treble).
+2. Set each Bluetooth speaker's own volume to about 70%.
+3. Sit where you listen, keep the room quiet, press **Calibrate & Play** (≈2 s per speaker).
+4. In **Room**, drag the speakers to where they really are (⌥-drag sets height), then drag *you*.
+5. Pick **Spatial**: 8D Motion or Immersive — or turn on **Auto mode** and let BandSplit choose.
+
+BandSplit keeps running in the menu bar when you close its window. Log for troubleshooting:
+`~/Library/Logs/BandSplit.log`.

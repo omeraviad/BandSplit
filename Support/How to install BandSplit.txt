@@ -1,0 +1,25 @@
+BandSplit — multi-speaker sound for your Mac
+=============================================
+
+Needs: macOS 14.2 (Sonoma) or later, on an Apple-silicon or Intel Mac.
+
+INSTALL
+1. Drag BandSplit onto the Applications folder in this window.
+2. Eject this disk image.
+
+FIRST OPEN
+3. Open Applications and double-click BandSplit.
+   If macOS says it "can't verify" BandSplit, click Done (not Move to Trash), then:
+   System Settings › Privacy & Security › scroll down › "BandSplit was blocked…" › Open Anyway,
+   and confirm with your password or Touch ID. You only do this once.
+4. Press "Calibrate & Play" and allow the two permissions macOS asks for:
+   • Microphone — used only during calibration to time your speakers.
+   • System Audio Recording — lets BandSplit play your Mac's sound on all your speakers.
+
+TIPS
+• Switch on the speakers you want, set each Bluetooth speaker's own volume to about 70%,
+  sit where you listen, keep the room quiet, then press Calibrate & Play.
+• BandSplit keeps running in the menu bar (speaker icon) when you close its window.
+• Quit it from the menu-bar icon; your Mac's normal sound comes back straight away.
+
+Troubleshooting log: ~/Library/Logs/BandSplit.log

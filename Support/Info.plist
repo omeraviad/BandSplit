@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>BandSplit</string>
+    <key>CFBundleDisplayName</key><string>BandSplit</string>
+    <key>CFBundleIdentifier</key><string>local.bandsplit.BandSplit</string>
+    <key>CFBundleExecutable</key><string>BandSplit</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.5</string>
+    <key>CFBundleVersion</key><string>5</string>
+    <key>LSMinimumSystemVersion</key><string>14.2</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>BandSplit captures your Mac's sound so it can split it across several speakers.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>BandSplit listens through the microphone during speaker calibration to measure each speaker's delay.</string>
+</dict>
+</plist>
