@@ -1,4 +1,7 @@
 // swift-tools-version:5.10
+// BandSplit · Created by Omer Aviad
+// © 2026 Omer Aviad. All rights reserved.
+
 import PackageDescription
 
 let package = Package(

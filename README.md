@@ -4,6 +4,8 @@
 
 <p align="center"><b>Play your Mac's sound on many speakers at once — in sync, in 3D.</b></p>
 
+<p align="center">Created by <b>Omer Aviad</b></p>
+
 > **Install:** from **Releases**, download `BandSplit-<version>.pkg` and double-click it
 > (or use the `.dmg` and drag BandSplit to Applications). See [INSTALL.md](INSTALL.md) for
 > the one-time "Open Anyway" step and permissions. Build from source: `./build.sh`.
@@ -240,3 +242,8 @@ sequenceDiagram
 | `Sources/BandSplit/SpotifyLink.swift`, `NowPlaying.swift` | Spotify now playing, up next, sign-in |
 | `Sources/BandSplit/ContentView.swift`, `EQViews.swift`, `Theme.swift` | The black-and-gold interface |
 | `Sources/DSPCheck/main.swift` | 36 offline checks (`swift run -c release DSPCheck`) |
+
+## Author
+
+BandSplit is created by **Omer Aviad**.
+© 2026 Omer Aviad. All rights reserved.

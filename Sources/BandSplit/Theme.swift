@@ -1,3 +1,6 @@
+// BandSplit · Created by Omer Aviad
+// © 2026 Omer Aviad. All rights reserved.
+
 import SwiftUI
 
 /// One spacing system for the whole window.

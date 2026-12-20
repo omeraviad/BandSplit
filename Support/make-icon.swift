@@ -1,3 +1,6 @@
+// BandSplit · Created by Omer Aviad
+// © 2026 Omer Aviad. All rights reserved.
+
 // Draws the BandSplit app icon: a gold "BS" monogram on black lacquer.
 // Usage: swift Support/make-icon.swift <output-1024.png>
 import AppKit

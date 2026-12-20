@@ -1,3 +1,6 @@
+// BandSplit · Created by Omer Aviad
+// © 2026 Omer Aviad. All rights reserved.
+
 import Foundation
 
 /// Ten-band graphic EQ gains in dB (fixed size, so it is safe to copy on

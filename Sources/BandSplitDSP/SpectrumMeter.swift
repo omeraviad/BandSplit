@@ -1,3 +1,6 @@
+// BandSplit · Created by Omer Aviad
+// © 2026 Omer Aviad. All rights reserved.
+
 import Foundation
 
 /// A light 16-band analyzer (constant-Q band-pass filters, 40 Hz to 16 kHz)

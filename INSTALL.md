@@ -1,5 +1,7 @@
 # Installing BandSplit
 
+*BandSplit is created by Omer Aviad.*
+
 BandSplit plays your Mac's sound on several speakers at once (Bluetooth, built-in, monitor,
 USB), in sync, with 8D, immersive surround, EQ and an on-device auto mode.
 

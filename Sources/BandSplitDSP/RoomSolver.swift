@@ -1,3 +1,6 @@
+// BandSplit · Created by Omer Aviad
+// © 2026 Omer Aviad. All rights reserved.
+
 import Foundation
 
 /// A point in the room, in metres. x = right, y = up, z = towards the back

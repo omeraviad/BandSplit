@@ -1,4 +1,5 @@
 #!/bin/bash
+# BandSplit · Created by Omer Aviad · © 2026 Omer Aviad. All rights reserved.
 # Builds a universal (Apple silicon + Intel) BandSplit.app, a drag-to-install DMG and a
 # double-click installer package (.pkg) for this version.
 #
@@ -23,6 +24,7 @@ rm -rf "$OUT"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/BandSplit"
 cp Support/Info.plist "$APP/Contents/Info.plist"
 cp Support/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+cp Support/Credits.rtf "$APP/Contents/Resources/Credits.rtf"   # "Created by Omer Aviad" in About
 lipo -info "$APP/Contents/MacOS/BandSplit"
 
 if [[ -n "${DEVELOPER_ID:-}" ]]; then

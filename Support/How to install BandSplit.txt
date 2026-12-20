@@ -1,5 +1,6 @@
 BandSplit — multi-speaker sound for your Mac
 =============================================
+Created by Omer Aviad
 
 Needs: macOS 14.2 (Sonoma) or later, on an Apple-silicon or Intel Mac.
 
