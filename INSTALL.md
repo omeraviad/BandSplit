@@ -7,7 +7,22 @@ USB), in sync, with 8D, immersive surround, EQ and an on-device auto mode.
 
 ---
 
-## Option A — Install the ready-made app (recommended)
+## Option A — Installer package, double-click (easiest)
+
+Every version has its own installer: `BandSplit-<version>.pkg`.
+
+1. Open this repository's **Releases** page and download the latest `BandSplit-<version>.pkg`.
+2. Double-click it. The first time, macOS says it *can't verify* the installer → click
+   **Done**, then open **System Settings › Privacy & Security**, scroll down and click
+   **Open Anyway** next to *"BandSplit-<version>.pkg was blocked"*. Confirm with your
+   password or Touch ID.
+3. Click **Continue → Install**, enter your password, then **Close**.
+   BandSplit is now in **Applications** (an older version there is replaced; your settings
+   are kept).
+4. Open BandSplit from Applications or Launchpad. If macOS asks again, use the same
+   **Open Anyway** step below.
+
+## Option A2 — Disk image, drag to Applications
 
 1. Open this repository's **Releases** page and download the latest `BandSplit-<version>.dmg`.
 2. Double-click the DMG. In the window that opens, **drag BandSplit onto the Applications folder**.
@@ -36,8 +51,9 @@ Stop and Play in BandSplit.
 
 ### Updating
 
-Quit BandSplit from its menu-bar icon, then install the new DMG the same way and choose
-**Replace**. macOS may ask for the permissions again.
+Quit BandSplit from its menu-bar icon, then double-click the new version's `.pkg` (or
+drag the new DMG's app to Applications and choose **Replace**). macOS may ask for the
+permissions again.
 
 ### Uninstalling
 

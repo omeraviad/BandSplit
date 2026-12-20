@@ -1,12 +1,29 @@
-# BandSplit · v0.5
+<p align="center"><img src="docs/images/icon.png" width="128" alt="BandSplit icon"></p>
 
-> **Install:** download the latest DMG from **Releases**, drag BandSplit to Applications, and
-> follow [INSTALL.md](INSTALL.md) for the one-time "Open Anyway" step and permissions.
-> Build from source: `./build.sh`.
+<h1 align="center">BandSplit · v0.5</h1>
 
-Play your Mac's sound on many speakers at once — Bluetooth, built-in, monitor, USB — in
-sync, placed in a 3D model of your room, with 8D motion, immersive surround, EQ, and
-Spotify's now-playing and up-next.
+<p align="center"><b>Play your Mac's sound on many speakers at once — in sync, in 3D.</b></p>
+
+> **Install:** from **Releases**, download `BandSplit-<version>.pkg` and double-click it
+> (or use the `.dmg` and drag BandSplit to Applications). See [INSTALL.md](INSTALL.md) for
+> the one-time "Open Anyway" step and permissions. Build from source: `./build.sh`.
+
+![BandSplit main window](docs/images/app.png)
+
+Bluetooth, built-in, monitor, USB: every speaker plays together, timed to the millisecond,
+placed in a 3D model of your room, with 8D motion, immersive surround, EQ, and Spotify's
+now-playing and up-next.
+
+## A look inside
+
+| 3D room | Speakers and sound |
+|:---:|:---:|
+| <img src="docs/images/room-3d.png" width="420" alt="3D room"> | <img src="docs/images/controls.png" width="420" alt="Speakers, spatial and sound controls"> |
+| You (gold sphere) and each speaker in a real 3D room. Lines show the distance and the delay BandSplit applies so every speaker reaches you at the same moment. | Each speaker after calibration: distance, volume, delay, role (Full / Bass / Treble) and its own EQ. Below: spatial mode, master volume and bass crossover. |
+
+![10-band master EQ with presets](docs/images/eq.png)
+
+*10-band master EQ with presets. Auto mode can move these for each song.*
 
 ## What it does
 
@@ -102,9 +119,16 @@ the refresh token is kept in your Keychain. Sources:
 ./release.sh
 ```
 
-This builds one app for Apple-silicon and Intel Macs (macOS 14.2+) and a drag-to-install
-disk image, `dist/BandSplit-<version>.dmg`, containing BandSplit, an Applications shortcut
-and "How to install BandSplit.txt". Share the DMG any way you like (website, Drive, AirDrop).
+This builds one app for Apple-silicon and Intel Macs (macOS 14.2+) and two downloads for
+the version in `Support/Info.plist`:
+
+- `dist/BandSplit-<version>.pkg`: a double-click installer (Continue → Install) that puts
+  BandSplit in /Applications, replacing an older version. Its welcome and finish pages are in
+  `Support/pkg/`.
+- `dist/BandSplit-<version>.dmg`: a drag-to-install disk image with BandSplit, an
+  Applications shortcut and "How to install BandSplit.txt".
+
+Attach both to a GitHub release (`gh release create v<version> dist/BandSplit-<version>.*`).
 
 - **Without a Developer ID (today):** the app is ad-hoc signed. The first time a user opens a
   downloaded copy, macOS says it can't verify it; they click Done, then System Settings ›
@@ -113,7 +137,9 @@ and "How to install BandSplit.txt". Share the DMG any way you like (website, Dri
   script signs with the hardened runtime, notarizes and staples, and BandSplit opens with no
   warning:
   `DEVELOPER_ID="Developer ID Application: Your Name (TEAMID)" NOTARY_PROFILE=bandsplit ./release.sh`
-  (first run `xcrun notarytool store-credentials bandsplit`). Entitlements:
+  (first run `xcrun notarytool store-credentials bandsplit`). Add
+  `INSTALLER_ID="Developer ID Installer: Your Name (TEAMID)"` to sign and notarize the .pkg
+  too. Entitlements:
   `Support/BandSplit.entitlements` (audio input).
 - The Intel build is included but has not been run (this Mac has no Rosetta).
 
@@ -157,17 +183,46 @@ Log: `~/Library/Logs/BandSplit.log` (speaker layout, calibration per speaker, le
 
 ## How it works
 
+```mermaid
+flowchart LR
+    A["All apps<br/>(Spotify, YouTube, …)"] --> T["Core Audio<br/>process tap"]
+    T --> AG["Private aggregate device<br/>one clock, drift-compensated"]
+    AG --> MP
+
+    subgraph MP["MultiProcessor (real-time)"]
+        direction LR
+        EQ["Master EQ"] --> X["Crossover"]
+        X -->|"bass"| G
+        X -->|"mids + highs"| SP{"Spatial"}
+        SP -->|"Off"| G
+        SP -->|"8D"| P8["8D pan"] --> G
+        SP -->|"Immersive"| UP["Upmixer<br/>direct + ambience"] --> G
+        G["Per speaker:<br/>EQ → gain → delay"]
+    end
+
+    MP --> S1["🔊 Speaker 1"]
+    MP --> S2["🔊 Speaker 2"]
+    MP --> SN["🔊 Speaker N"]
+
+    RS["RoomSolver<br/>3D positions + calibration"] -. "delay, gain,<br/>direction" .-> G
+    BR["Auto mode brain<br/>on-device analysis"] -. "EQ, bass,<br/>spatial mode" .-> EQ
 ```
- all apps ──► Core Audio process tap (muted at source)
-                    │
-        private aggregate device (one clock, drift-compensated)
-        ├── input: tap (+ microphone during calibration)
-        └── outputs: speaker 1 … speaker N
-                    │
- MultiProcessor (real-time, no allocation):
- master EQ → crossover → [8D pan | immersive upmix] → speaker EQ → gain → gliding delay
-                    ▲
- RoomSolver: positions + calibration → per-speaker delay, gain, direction
+
+**Calibrate & Play**, in short:
+
+```mermaid
+sequenceDiagram
+    participant B as BandSplit
+    participant S as Each speaker
+    participant M as Mac microphone
+    loop one speaker at a time
+        B->>S: short sweep (150 Hz – 12 kHz)
+        S->>M: sound travels through the room
+        M->>B: recording
+        B->>B: matched filter → arrival time and loudness
+    end
+    B->>B: delay every speaker to match the slowest, level the volumes
+    B->>S: music starts, in sync
 ```
 
 | File | What it holds |
