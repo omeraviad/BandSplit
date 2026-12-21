@@ -19,6 +19,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         if ProcessInfo.processInfo.environment["BANDSPLIT_STRESS"] != nil { runStress(); return }
+        // Developer aid: BANDSPLIT_HUD_SNAPSHOT=/path/prefix renders the volume display and the
+        // volume-keys notice to PNGs.
+        if let prefix = ProcessInfo.processInfo.environment["BANDSPLIT_HUD_SNAPSHOT"] { renderVolumeSnapshots(prefix) }
         // Developer aid: BANDSPLIT_SNAPSHOT=/path/out.png renders the window to a PNG and quits.
         guard let path = ProcessInfo.processInfo.environment["BANDSPLIT_SNAPSHOT"] else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
@@ -49,6 +52,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 extension AppDelegate {
+    @MainActor func renderVolumeSnapshots(_ prefix: String) {
+        func write(_ view: some View, _ name: String) {
+            let r = ImageRenderer(content: view)
+            r.scale = 2
+            if let img = r.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) {
+                try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: prefix + name))
+            }
+        }
+        for (db, muted, name) in [(-12.0, false, "-hud.png"), (6.0, false, "-hud-max.png"), (-12.0, true, "-hud-muted.png")] {
+            let m = VolumeHUDModel(); m.db = db; m.level = MediaKeys.level(db); m.muted = muted
+            write(VolumeHUDView(model: m).padding(20).background(Color.gray), name)
+        }
+        write(VolumeKeysNotice(engine: engine).frame(width: 1132).padding(20).background(Color.black), "-notice.png")
+    }
+
     /// Developer aid: drives UI-affecting changes at 60 Hz and logs window stalls per phase.
     func runStress() {
         let e = engine

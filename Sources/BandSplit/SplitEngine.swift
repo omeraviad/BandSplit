@@ -78,15 +78,22 @@ final class SplitEngine: ObservableObject {
     @Published private(set) var devices: [OutputDevice] = []
     @Published var configs: [String: SpeakerConfig] { didSet { settingsChanged() } }
     @Published var layout: RoomLayout { didSet { settingsChanged() } }
-    @Published var mix: MixParams { didSet { if autoMode && !applyingAuto { pauseAutoIfUserChanged(oldValue) }; settingsChanged() } }
+    @Published var mix: MixParams { didSet {
+        if autoMode && !applyingAuto { pauseAutoIfUserChanged(oldValue) }
+        if muted && mix.masterGainDB != oldValue.masterGainDB { muted = false }   // moving the volume unmutes, like macOS
+        settingsChanged()
+    } }
     @Published private(set) var solved: [String: RoomSolver.Result] = [:]
-    @Published private(set) var mode: EngineMode = .idle
+    @Published private(set) var mode: EngineMode = .idle { didSet { if mode != oldValue { updateVolumeKeys() } } }
     @Published private(set) var status = "Ready"
     @Published var errorMessage: String?
     @Published private(set) var noSignalHint = false
     @Published private(set) var calibration: [String: CalibrationResult] = [:]
     /// Auto mode: the brain picks EQ, bass and spatial settings for each song.
     @Published var autoMode = false { didSet { autoModeChanged() } }
+    /// Muted with the keyboard's mute key (not saved: BandSplit never starts silent).
+    @Published private(set) var muted = false { didSet { if muted != oldValue { processor?.setParams(mix: liveMix, speakers: activeUIDs.map { effective($0) }) } } }
+    @Published private(set) var volumeKeys: VolumeKeysState = .off
     @Published private(set) var autoHeard = "Listening…"
     @Published private(set) var autoChose = ""
     @Published private(set) var autoNote: String?
@@ -117,6 +124,10 @@ final class SplitEngine: ObservableObject {
     private var watchdog: DispatchSourceTimer?
     private let heartbeat = AtomicDouble()
     private let defaults = UserDefaults.standard
+    private let keyTap = VolumeKeyTap()
+    private let volumeHUD = VolumeHUD()
+    private var permissionPoll: Timer?
+    private var volumeKeysHintClosed = false
 
     init() {
         let firstRun = defaults.data(forKey: "configs") == nil && defaults.data(forKey: "speakers") == nil
@@ -128,6 +139,7 @@ final class SplitEngine: ObservableObject {
         autoMode = defaults.bool(forKey: "autoMode")
         migrateFromV2()
         brain.onDecision = { [weak self] d in self?.applyAuto(d) }
+        keyTap.onPress = { [weak self] press, fine in self?.volumeKey(press, fine: fine) }
         refreshDevices()
         if firstRun { spreadEvenly() }
         loading = false
@@ -283,7 +295,7 @@ final class SplitEngine: ObservableObject {
         var s: [String: RoomSolver.Result] = [:]
         for (i, d) in list.enumerated() { s[d.uid] = results[i] }
         if s != solved { solved = s }
-        processor?.setParams(mix: mix, speakers: activeUIDs.map { effective($0) })
+        processor?.setParams(mix: liveMix, speakers: activeUIDs.map { effective($0) })
         scheduleSave()
     }
 
@@ -328,7 +340,7 @@ final class SplitEngine: ObservableObject {
                     guard gen == generation else { audioQueue.async { self.io.teardown() }; return }
                     processor = proc
                     activeUIDs = info.uids
-                    proc.setParams(mix: mix, speakers: activeUIDs.map { effective($0) })  // catch changes made while starting
+                    proc.setParams(mix: liveMix, speakers: activeUIDs.map { effective($0) })  // catch changes made while starting
                     mode = .playing
                     noSignalHint = false
                     status = "Playing on \(info.uids.count) speaker\(info.uids.count == 1 ? "" : "s") · \(String(format: "%.1f", info.sampleRate / 1000)) kHz"
@@ -368,8 +380,83 @@ final class SplitEngine: ObservableObject {
     /// Synchronous teardown for app quit.
     func shutdown() {
         stop()
+        keyTap.stop()
         audioQueue.sync {}
         saveNow()
+    }
+
+    // MARK: - Volume keys
+
+    /// What the processor gets: the mix, silenced while muted.
+    private var liveMix: MixParams {
+        var m = mix
+        if muted { m.masterGainDB = -120 }
+        return m
+    }
+
+    /// Developer runs (snapshot, stress test, preview copies) never touch the keyboard.
+    private var volumeKeysAllowed: Bool {
+        let env = ProcessInfo.processInfo.environment
+        return env["BANDSPLIT_SNAPSHOT"] == nil && env["BANDSPLIT_STRESS"] == nil
+            && !(Bundle.main.bundleIdentifier ?? "").hasSuffix(".preview")
+    }
+
+    /// While BandSplit plays (or calibrates), the volume keys belong to it.
+    private func updateVolumeKeys() {
+        guard volumeKeysAllowed else { return }
+        if !isBusy {
+            keyTap.stop()
+            permissionPoll?.invalidate(); permissionPoll = nil
+            muted = false
+            volumeKeys = .off
+            return
+        }
+        if keyTap.isRunning { volumeKeys = .on; return }
+        if VolumeKeyTap.hasPermission {
+            if keyTap.start() {
+                volumeKeys = .on
+                permissionPoll?.invalidate(); permissionPoll = nil
+                Log.write("Volume keys: BandSplit controls all speakers.")
+            } else {
+                volumeKeys = .needsRelaunch
+                Log.write("Volume keys: allowed, but macOS refused the key tap (reopen BandSplit).")
+            }
+        } else {
+            volumeKeys = .needsPermission
+            if permissionPoll == nil {
+                // Notice the moment it's allowed in System Settings.
+                permissionPoll = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
+                    guard let self, VolumeKeyTap.hasPermission else { return }
+                    self.permissionPoll?.invalidate(); self.permissionPoll = nil
+                    self.updateVolumeKeys()
+                }
+            }
+        }
+    }
+
+    var showVolumeKeysHint: Bool {
+        !volumeKeysHintClosed && (volumeKeys == .needsPermission || volumeKeys == .needsRelaunch)
+    }
+
+    func allowVolumeKeys() { VolumeKeyTap.requestPermission() }
+
+    func closeVolumeKeysHint() { volumeKeysHintClosed = true; objectWillChange.send() }
+
+    private func volumeKey(_ press: MediaKeys.Press, fine: Bool) {
+        guard mode == .playing else { return }          // during calibration: swallowed, ignored
+        switch press.key {
+        case .volumeUp:
+            if muted { muted = false }
+            mix.masterGainDB = MediaKeys.stepped(mix.masterGainDB, up: true, fine: fine)
+        case .volumeDown:
+            if muted { break }
+            if mix.masterGainDB <= MediaKeys.range.lowerBound { muted = true }   // past the bottom: silent, like macOS
+            else { mix.masterGainDB = MediaKeys.stepped(mix.masterGainDB, up: false, fine: fine) }
+        case .mute:
+            if !press.isRepeat { muted.toggle() }
+        }
+        volumeHUD.show(db: mix.masterGainDB, muted: muted)
+        Log.write("Volume key: \(press.key) → " + (muted ? "muted" : String(format: "%+.1f dB", mix.masterGainDB)))
     }
 
     // MARK: - Auto mode
@@ -625,6 +712,8 @@ final class SplitEngine: ObservableObject {
         defaults.set(autoMode, forKey: "autoMode")
     }
 }
+
+enum VolumeKeysState { case off, on, needsPermission, needsRelaunch }
 
 enum Log {
     static let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/BandSplit.log")

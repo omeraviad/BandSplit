@@ -107,6 +107,9 @@ struct ContentView: View {
             Notice(text: "No sound is coming in. Play some music. If it stays silent, allow BandSplit in System Settings › Privacy & Security › Screen & System Audio Recording (“System Audio Recording Only”), then press Stop and Play.",
                    color: Lux.gold, onClose: nil)
         }
+        if engine.showVolumeKeysHint {
+            VolumeKeysNotice(engine: engine)
+        }
     }
 
     // MARK: Room
@@ -210,7 +213,7 @@ struct ContentView: View {
     private var soundCard: some View {
         LuxCard(title: "Sound") {
             LabeledSlider(label: "Master", value: $engine.mix.masterGainDB, range: -40...6,
-                          text: String(format: "%+.0f dB", engine.mix.masterGainDB))
+                          text: engine.muted ? "Muted" : String(format: "%+.0f dB", engine.mix.masterGainDB))
             LabeledSlider(label: "Crossover", value: crossoverBinding, range: log2(40.0)...log2(1000.0),
                           text: "\(Int(engine.mix.crossoverHz)) Hz")
             HStack(spacing: 16) {
@@ -486,6 +489,31 @@ struct Notice: View {
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 12).fill(color.opacity(0.08)))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(color.opacity(0.25), lineWidth: 1))
+    }
+}
+
+/// Asks for the Accessibility permission that lets the keyboard's volume keys drive all speakers.
+struct VolumeKeysNotice: View {
+    @ObservedObject var engine: SplitEngine
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            RoundedRectangle(cornerRadius: 1.5).fill(Lux.gold).frame(width: 3)
+            Image(systemName: "speaker.wave.2.fill").foregroundStyle(Lux.goldGradient)
+            Text(engine.volumeKeys == .needsRelaunch
+                 ? "Volume keys are allowed. Quit BandSplit (menu-bar icon › Quit) and open it again to finish."
+                 : "Use your keyboard's volume keys for all speakers: allow BandSplit in System Settings › Privacy & Security › Accessibility.")
+                .font(.system(size: 12)).foregroundStyle(Lux.text).fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            if engine.volumeKeys == .needsPermission {
+                Button("Allow…") { engine.allowVolumeKeys() }.buttonStyle(OutlineButtonStyle())
+            }
+            Button(action: { engine.closeVolumeKeysHint() }) { Image(systemName: "xmark").font(.system(size: 10, weight: .semibold)) }
+                .buttonStyle(.plain).foregroundStyle(Lux.muted)
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Lux.gold.opacity(0.08)))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Lux.gold.opacity(0.25), lineWidth: 1))
     }
 }
 

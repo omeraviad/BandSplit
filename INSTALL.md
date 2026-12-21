@@ -46,6 +46,7 @@ BandSplit is not yet signed with an Apple Developer ID, so macOS asks you to con
 |---|---|
 | **Microphone** | Only during calibration, to time and level each speaker. |
 | **System Audio Recording** | To play your Mac's sound through all your speakers. |
+| **Accessibility** (optional) | So the keyboard's volume keys turn all speakers up and down. BandSplit shows an **Allow…** button the first time you press Play; then switch BandSplit on in System Settings › Privacy & Security › Accessibility. Only the volume keys are used. |
 
 If music stays silent: **System Settings › Privacy & Security › Screen & System Audio
 Recording**, make sure BandSplit is on (under *System Audio Recording Only*), then press
@@ -55,7 +56,9 @@ Stop and Play in BandSplit.
 
 Quit BandSplit from its menu-bar icon, then double-click the new version's `.pkg` (or
 drag the new DMG's app to Applications and choose **Replace**). macOS may ask for the
-permissions again.
+permissions again. If the volume keys stop controlling BandSplit after an update, open
+System Settings › Privacy & Security › Accessibility, remove BandSplit with **−**, and allow
+it again from BandSplit's **Allow…** button.
 
 ### Uninstalling
 

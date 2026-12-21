@@ -326,5 +326,27 @@ do {
     check(blip == .electronic && later == .spoken, "brain: ignores a brief change, follows a lasting one (8 s)")
 }
 
+// MARK: Volume keys
+do {
+    func data1(_ code: Int, down: Bool, repeating: Bool = false) -> Int { (code << 16) | ((down ? 0x0A : 0x0B) << 8) | (repeating ? 1 : 0) }
+    let up = MediaKeys.decode(subtype: 8, data1: data1(0, down: true))
+    let downRelease = MediaKeys.decode(subtype: 8, data1: data1(1, down: false))
+    let muteHeld = MediaKeys.decode(subtype: 8, data1: data1(7, down: true, repeating: true))
+    let others = [2, 3, 16, 17, 21].compactMap { MediaKeys.decode(subtype: 8, data1: data1($0, down: true)) }  // brightness, play, keyboard light
+    check(up == .init(key: .volumeUp, isDown: true, isRepeat: false)
+          && downRelease == .init(key: .volumeDown, isDown: false, isRepeat: false)
+          && muteHeld == .init(key: .mute, isDown: true, isRepeat: true)
+          && others.isEmpty && MediaKeys.decode(subtype: 7, data1: data1(0, down: true)) == nil,
+          "volume keys: up / down / mute recognised; brightness, play and other keys left alone")
+    var db = -40.0, ups = 0
+    while db < MediaKeys.range.upperBound { db = MediaKeys.stepped(db, up: true, fine: false); ups += 1 }
+    var back = db
+    for _ in 0..<16 { back = MediaKeys.stepped(back, up: false, fine: false) }
+    let fine = MediaKeys.stepped(-10, up: true, fine: true) - (-10)
+    check(ups == 16 && abs(back + 40) < 1e-9 && MediaKeys.stepped(6, up: true, fine: false) == 6
+          && MediaKeys.stepped(-40, up: false, fine: false) == -40 && fine > 0 && fine < MediaKeys.step / 2,
+          String(format: "volume keys: 16 presses span −40…+6 dB (%.2f dB each), clamped, ⌥⇧ = quarter step", MediaKeys.step))
+}
+
 print(failures == 0 ? "\nAll checks passed." : "\n\(failures) check(s) failed.")
 exit(failures == 0 ? 0 : 1)

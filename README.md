@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/icon.png" width="128" alt="BandSplit icon"></p>
 
-<h1 align="center">BandSplit · v0.5</h1>
+<h1 align="center">BandSplit · v0.6</h1>
 
 <p align="center"><b>Play your Mac's sound on many speakers at once — in sync, in 3D.</b></p>
 
@@ -64,6 +64,11 @@ now-playing and up-next.
   each speaker).
 - **Now Playing.** The current Spotify song and cover art, with no setup. Optional *Up
   next* after a one-time Spotify sign-in (see below).
+- **Volume keys.** While BandSplit plays, the keyboard's volume up / down / mute keys turn
+  *every* speaker up or down together (normally they'd only change one), with a gold volume
+  display at the top right. ⌥⇧ + volume key = fine steps. Needs a one-time Accessibility
+  permission; all other keys pass through untouched. The volume slider in Control Center
+  still controls only macOS's own output.
 - **Live spectrum and meters**, and a menu-bar icon so it keeps running with the window closed.
 
 ## Requirements
@@ -238,10 +243,11 @@ sequenceDiagram
 | `Sources/BandSplit/AutoBrain.swift` | Live analysis with Apple's on-device sound classifier |
 | `Sources/BandSplit/AudioIO.swift` | Core Audio tap and aggregate device (background queue) |
 | `Sources/BandSplit/SplitEngine.swift` | Settings, room, calibrate & play flow |
+| `Sources/BandSplit/VolumeKeys.swift`, `Sources/BandSplitDSP/MediaKeys.swift` | Volume keys for all speakers, on-screen volume |
 | `Sources/BandSplit/Stage3D.swift` | SceneKit 3D room with drag, orbit, zoom |
 | `Sources/BandSplit/SpotifyLink.swift`, `NowPlaying.swift` | Spotify now playing, up next, sign-in |
 | `Sources/BandSplit/ContentView.swift`, `EQViews.swift`, `Theme.swift` | The black-and-gold interface |
-| `Sources/DSPCheck/main.swift` | 36 offline checks (`swift run -c release DSPCheck`) |
+| `Sources/DSPCheck/main.swift` | 38 offline checks (`swift run -c release DSPCheck`) |
 
 ## Author
 
