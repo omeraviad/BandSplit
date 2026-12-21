@@ -64,7 +64,7 @@ extension AppDelegate {
             let m = VolumeHUDModel(); m.db = db; m.level = MediaKeys.level(db); m.muted = muted
             write(VolumeHUDView(model: m).padding(20).background(Color.gray), name)
         }
-        write(VolumeKeysNotice(engine: engine).frame(width: 1132).padding(20).background(Color.black), "-notice.png")
+        write(VolumeKeysNotice(state: .needsPermission, onAllow: {}, onClose: {}).frame(width: 1132).padding(20).background(Color.black), "-notice.png")
     }
 
     /// Developer aid: drives UI-affecting changes at 60 Hz and logs window stalls per phase.
@@ -140,6 +140,9 @@ struct MenuBarMenu: View {
             Button("Play") { engine.play() }
         }
         Toggle("8D Motion", isOn: $engine.mix.motion8D)
+        if engine.volumeKeys == .needsPermission {
+            Button("Use Volume Keys for All Speakers…") { engine.allowVolumeKeys() }
+        }
         Divider()
         Button("Show BandSplit…") {
             openWindow(id: "main")

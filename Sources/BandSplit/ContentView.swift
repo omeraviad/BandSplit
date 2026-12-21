@@ -108,7 +108,7 @@ struct ContentView: View {
                    color: Lux.gold, onClose: nil)
         }
         if engine.showVolumeKeysHint {
-            VolumeKeysNotice(engine: engine)
+            VolumeKeysNotice(state: engine.volumeKeys, onAllow: engine.allowVolumeKeys, onClose: engine.closeVolumeKeysHint)
         }
     }
 
@@ -494,21 +494,23 @@ struct Notice: View {
 
 /// Asks for the Accessibility permission that lets the keyboard's volume keys drive all speakers.
 struct VolumeKeysNotice: View {
-    @ObservedObject var engine: SplitEngine
+    let state: VolumeKeysState
+    let onAllow: () -> Void
+    let onClose: () -> Void
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
             RoundedRectangle(cornerRadius: 1.5).fill(Lux.gold).frame(width: 3)
             Image(systemName: "speaker.wave.2.fill").foregroundStyle(Lux.goldGradient)
-            Text(engine.volumeKeys == .needsRelaunch
+            Text(state == .needsRelaunch
                  ? "Volume keys are allowed. Quit BandSplit (menu-bar icon › Quit) and open it again to finish."
-                 : "Use your keyboard's volume keys for all speakers: allow BandSplit in System Settings › Privacy & Security › Accessibility.")
+                 : "Use your keyboard's volume keys for all speakers: allow BandSplit in System Settings › Privacy & Security › Accessibility. Already on after an update? Remove it with − and allow it again.")
                 .font(.system(size: 12)).foregroundStyle(Lux.text).fixedSize(horizontal: false, vertical: true)
             Spacer()
-            if engine.volumeKeys == .needsPermission {
-                Button("Allow…") { engine.allowVolumeKeys() }.buttonStyle(OutlineButtonStyle())
+            if state == .needsPermission {
+                Button("Allow…", action: onAllow).buttonStyle(OutlineButtonStyle())
             }
-            Button(action: { engine.closeVolumeKeysHint() }) { Image(systemName: "xmark").font(.system(size: 10, weight: .semibold)) }
+            Button(action: onClose) { Image(systemName: "xmark").font(.system(size: 10, weight: .semibold)) }
                 .buttonStyle(.plain).foregroundStyle(Lux.muted)
         }
         .padding(12)

@@ -66,8 +66,8 @@ now-playing and up-next.
   next* after a one-time Spotify sign-in (see below).
 - **Volume keys.** While BandSplit plays, the keyboard's volume up / down / mute keys turn
   *every* speaker up or down together (normally they'd only change one), with a gold volume
-  display at the top right. ⌥⇧ + volume key = fine steps. Needs a one-time Accessibility
-  permission; all other keys pass through untouched. The volume slider in Control Center
+  display at the top right. ⌥⇧ + volume key = fine steps. Needs the Accessibility
+  permission (allow it again after installing an update); all other keys pass through untouched. The volume slider in Control Center
   still controls only macOS's own output.
 - **Live spectrum and meters**, and a menu-bar icon so it keeps running with the window closed.
 

@@ -127,7 +127,7 @@ final class SplitEngine: ObservableObject {
     private let keyTap = VolumeKeyTap()
     private let volumeHUD = VolumeHUD()
     private var permissionPoll: Timer?
-    private var volumeKeysHintClosed = false
+    private var volumeKeysHintClosed = UserDefaults.standard.bool(forKey: "volumeKeysHintClosed")
 
     init() {
         let firstRun = defaults.data(forKey: "configs") == nil && defaults.data(forKey: "speakers") == nil
@@ -440,7 +440,11 @@ final class SplitEngine: ObservableObject {
 
     func allowVolumeKeys() { VolumeKeyTap.requestPermission() }
 
-    func closeVolumeKeysHint() { volumeKeysHintClosed = true; objectWillChange.send() }
+    func closeVolumeKeysHint() {
+        volumeKeysHintClosed = true
+        defaults.set(true, forKey: "volumeKeysHintClosed")   // the menu-bar menu still offers it
+        objectWillChange.send()
+    }
 
     private func volumeKey(_ press: MediaKeys.Press, fine: Bool) {
         guard mode == .playing else { return }          // during calibration: swallowed, ignored

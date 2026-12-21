@@ -16,6 +16,9 @@ FIRST OPEN
 4. Press "Calibrate & Play" and allow the two permissions macOS asks for:
    • Microphone — used only during calibration to time your speakers.
    • System Audio Recording — lets BandSplit play your Mac's sound on all your speakers.
+5. Optional: click "Allow…" on the volume-keys notice and switch BandSplit on in
+   System Settings › Privacy & Security › Accessibility. Your keyboard's volume keys then
+   turn all speakers up and down together.
 
 TIPS
 • Switch on the speakers you want, set each Bluetooth speaker's own volume to about 70%,

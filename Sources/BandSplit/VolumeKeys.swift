@@ -82,7 +82,7 @@ final class VolumeKeyTap {
             me.reenable()
             return Unmanaged.passUnretained(event)
         }
-        guard type.rawValue == 14, let ns = NSEvent(cgEvent: event),
+        guard type.rawValue == 14, let ns = NSEvent(cgEvent: event), ns.type == .systemDefined,
               let press = MediaKeys.decode(subtype: ns.subtype.rawValue, data1: ns.data1)
         else { return Unmanaged.passUnretained(event) }       // not a volume key: leave it alone
         let fine = ns.modifierFlags.contains(.option) && ns.modifierFlags.contains(.shift)
